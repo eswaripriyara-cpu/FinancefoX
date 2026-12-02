@@ -1,0 +1,89 @@
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#F5F7F8; --ink:#14213D; --muted:#55627A; --fox:#E8590C; --moss:#2F5D50; --line:#D5DCE3; --panel:#FFFFFF; --tint:#FFF1E8;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1624; --ink:#E9EEF5; --muted:#9AA7BC; --fox:#FF7A2E; --moss:#7FC4AE; --line:#26324A; --panel:#16203A; --tint:#2A2030;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1624; --ink:#E9EEF5; --muted:#9AA7BC; --fox:#FF7A2E; --moss:#7FC4AE; --line:#26324A; --panel:#16203A; --tint:#2A2030;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.125rem/1.7 "Newsreader",Georgia,serif}
+.wrap{max-width:44rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+header{display:flex;align-items:center;gap:.75rem;padding-bottom:1.25rem;border-bottom:2px solid var(--ink)}
+header .logo{width:3.5rem;height:auto;flex:none}
+.brand{font:800 1.5rem/1 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.02em}
+nav{margin-left:auto;display:flex;gap:1.25rem;font:500 .95rem "Bricolage Grotesque",system-ui,sans-serif}
+a{color:inherit}
+nav a{text-decoration:none;color:var(--muted)}
+nav a:hover,nav a:focus-visible{color:var(--fox)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--fox);outline-offset:3px;border-radius:2px}
+h1{font:800 clamp(2.4rem,8.5vw,4.3rem)/1 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.035em;margin:3rem 0 1.25rem}
+h1 .fx{color:var(--fox)}
+.lede{font-size:1.3rem;color:var(--muted);max-width:35rem;margin:0 0 2.5rem}
+h2{font:800 1.1rem "Bricolage Grotesque",system-ui,sans-serif;margin:0 0 1rem;color:var(--moss)}
+.filters{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.5rem}
+.filters button{font:500 .9rem "Bricolage Grotesque",system-ui,sans-serif;background:none;color:var(--ink);border:1.5px solid var(--line);border-radius:99px;padding:.35rem .9rem;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+article{border-top:1px solid var(--line);padding:1.75rem 0}
+.meta{font:500 .9rem "Bricolage Grotesque",system-ui,sans-serif;color:var(--muted)}
+.meta b{color:var(--fox);font-weight:800}
+.clip{margin:.6rem 0 .5rem;padding:.9rem 1.1rem;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--ink)}
+.clip h3{font:500 1.45rem/1.25 "Newsreader",Georgia,serif;font-style:italic;margin:0}
+.take{font:800 1.5rem/1.2 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.02em;margin:.9rem 0 .4rem}
+article p{margin:.4rem 0}
+details summary{cursor:pointer;font:500 .95rem "Bricolage Grotesque",system-ui,sans-serif;color:var(--fox);margin-top:.6rem;width:max-content}
+.step{margin:1rem 0 0;padding-left:1rem;border-left:3px solid var(--line)}
+.step h4{font:800 .98rem "Bricolage Grotesque",system-ui,sans-serif;margin:0 0 .15rem;color:var(--moss)}
+.step p{margin:0}
+.you{border-left-color:var(--fox);background:var(--tint);padding:.8rem 1rem}
+.you h4{color:var(--fox)}
+.about{margin-top:3rem;padding:1.5rem;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--moss)}
+.about p{margin:0}
+footer{margin-top:3rem;font:400 .9rem "Bricolage Grotesque",system-ui,sans-serif;color:var(--muted)}
+.disc{font-style:italic}
+
+figure.photo{margin:1.75rem 0;border-top:1px solid var(--line);padding-top:1.75rem}
+figure.photo img,.post-img{display:block;max-width:100%;height:auto;border:1px solid var(--line)}
+figcaption{font:500 .9rem "Bricolage Grotesque",system-ui,sans-serif;color:var(--muted);margin-top:.5rem}
+.post-img{margin:.8rem 0}
+.hostbtn{display:inline-block;text-decoration:none;font:500 .95rem "Bricolage Grotesque",system-ui,sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:99px;padding:.4rem 1rem;cursor:pointer}
+.host{margin:2rem 0;padding:1.5rem;background:var(--panel);border:2px solid var(--fox)}
+.host h2{color:var(--fox)}
+.host h3{font:800 1.05rem "Bricolage Grotesque",system-ui,sans-serif;margin:1.5rem 0 .5rem}
+.host form{display:grid;gap:.6rem}
+.host label{font:500 .9rem "Bricolage Grotesque",system-ui,sans-serif;color:var(--muted);display:grid;gap:.25rem}
+.host input,.host select,.host textarea{font:400 1rem "Newsreader",Georgia,serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);padding:.5rem .6rem;width:100%}
+.host textarea{min-height:4.5rem;resize:vertical}
+.host button{font:500 .95rem "Bricolage Grotesque",system-ui,sans-serif;background:var(--fox);color:#fff;border:0;padding:.55rem 1.1rem;cursor:pointer;width:max-content}
+.host button.del{background:none;color:var(--fox);border:1.5px solid var(--fox);padding:.2rem .7rem;font-size:.85rem}
+.hostnote{font:400 .95rem "Bricolage Grotesque",system-ui,sans-serif;color:var(--muted)}
+.status{font:500 .95rem "Bricolage Grotesque",system-ui,sans-serif;color:var(--moss);min-height:1.4rem}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:.75rem;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:.5rem 0;font-size:1rem}
+.pubs{display:grid;gap:1.25rem;margin-top:1.25rem}
+.pub{display:flex;gap:1rem;align-items:flex-start}
+.pub img,.pub .ph{width:4.5rem;height:4.5rem;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--fox);background:var(--tint)}
+.pub b{font:800 1.1rem "Bricolage Grotesque",system-ui,sans-serif;display:block}
+.pub span{font:500 .9rem "Bricolage Grotesque",system-ui,sans-serif;color:var(--muted)}
+.pub p{margin:.25rem 0 0}
+[hidden]{display:none!important}
+nav{flex-wrap:wrap;align-items:center}
+nav a[aria-current="page"]{color:var(--ink);border-bottom:2px solid var(--fox)}
+.hostbtn,nav a.hostbtn{color:var(--bg)}
+nav a.hostbtn:hover{color:var(--bg);opacity:.85}
+.page-h{font:800 clamp(2.2rem,7vw,3.4rem)/1 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.03em;margin:3rem 0 1.25rem}
+.about{margin-top:1.5rem}
+.about p+p{margin-top:.9rem}
+.about h2{margin-top:2rem}
+.about h2:first-child{margin-top:0}
+

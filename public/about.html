@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="About Finance Fox and the people who write it.">
+<title>About · Finance Fox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a href="/" style="display:flex;align-items:center;gap:.75rem;text-decoration:none">
+    <img class="logo" src="/finance-fox-logo.png" alt="Finance Fox logo: a fox in glasses holding a magnifying glass" width="56" height="54">
+    <span class="brand">Finance Fox</span>
+  </a>
+  <nav aria-label="Main"><a href="/">Stories</a><a href="/about.html" aria-current="page">About</a><a class="hostbtn" href="/host.html">Host login</a></nav>
+</header>
+<main>
+  <h1 class="page-h">About <span class="fx" style="color:var(--fox)">Finance Fox</span></h1>
+  <section class="about" aria-labelledby="ah">
+    <h2 id="ah">About the fox</h2>
+    <p>I read the headline, follow the money, and explain it in plain words: what’s happening, the plan behind it, and what it means for you.</p>
+    <p>Finance Fox is personal analysis and education. It is not financial advice.</p>
+  </section>
+  <section aria-labelledby="pubh" style="margin-top:2.5rem">
+    <h2 id="pubh">Publishers</h2>
+    <div class="pubs" id="pubs"><p class="hostnote" id="nopubs" hidden>Publisher profiles will appear here soon.</p></div>
+  </section>
+</main>
+<footer>
+  <p class="disc">Personal analysis, not financial advice. Do your own research or talk to a licensed advisor.</p>
+  <p>© 2026 Finance Fox</p>
+</footer>
+</div>
+<script>
+var $=function(id){return document.getElementById(id)};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function safeId(i){return typeof i==='string'&&/^[0-9a-f]{32}$/.test(i)}
+function img(id,cls,alt){var i=document.createElement('img');i.src='/api/img/'+id;i.alt=alt||'';i.loading='lazy';if(cls)i.className=cls;return i}
+function api(path,opt){opt=opt||{};opt.credentials='same-origin';
+  return fetch('/api/'+path,opt).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw {message:j.error||'Request failed'};return j})})}
+function post(path,obj){return api(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(obj||{})})}
+api('publishers').then(function(pubs){
+  var box=$('pubs');
+  if(!pubs.length){$('nopubs').hidden=false;return}
+  pubs.forEach(function(p){
+    var d=el('div','pub');
+    if(safeId(p.photoId))d.appendChild(img(p.photoId,null,p.name||''));else d.appendChild(el('div','ph'));
+    var t=el('div');t.appendChild(el('b',null,p.name||''));
+    if(p.role)t.appendChild(el('span',null,p.role));
+    if(p.bio)t.appendChild(el('p',null,p.bio));
+    d.appendChild(t);box.appendChild(d);
+  });
+}).catch(function(){});
+</script>
+</body>
+</html>
