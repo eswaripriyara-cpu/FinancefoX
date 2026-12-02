@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Finance Fox explains the money behind the headlines: what is happening, why, and what it means for you.">
+<title>Finance Fox: the money behind the headline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#F5F7F8; --ink:#14213D; --muted:#55627A; --fox:#E8590C; --moss:#2F5D50; --line:#D5DCE3; --panel:#FFFFFF; --tint:#FFF1E8;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1624; --ink:#E9EEF5; --muted:#9AA7BC; --fox:#FF7A2E; --moss:#7FC4AE; --line:#26324A; --panel:#16203A; --tint:#2A2030;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1624; --ink:#E9EEF5; --muted:#9AA7BC; --fox:#FF7A2E; --moss:#7FC4AE; --line:#26324A; --panel:#16203A; --tint:#2A2030;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.125rem/1.7 "Newsreader",Georgia,serif}
+.wrap{max-width:44rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+header{display:flex;align-items:center;gap:.75rem;padding-bottom:1.25rem;border-bottom:2px solid var(--ink)}
+header .logo{width:3.5rem;height:auto;flex:none}
+.brand{font:800 1.5rem/1 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.02em}
+nav{margin-left:auto;display:flex;gap:1.25rem;font:500 .95rem "Bricolage Grotesque",system-ui,sans-serif}
+a{color:inherit}
+nav a{text-decoration:none;color:var(--muted)}
+nav a:hover,nav a:focus-visible{color:var(--fox)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--fox);outline-offset:3px;border-radius:2px}
+h1{font:800 clamp(2.4rem,8.5vw,4.3rem)/1 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.035em;margin:3rem 0 1.25rem}
+h1 .fx{color:var(--fox)}
+.lede{font-size:1.3rem;color:var(--muted);max-width:35rem;margin:0 0 2.5rem}
+h2{font:800 1.1rem "Bricolage Grotesque",system-ui,sans-serif;margin:0 0 1rem;color:var(--moss)}
+.filters{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.5rem}
+.filters button{font:500 .9rem "Bricolage Grotesque",system-ui,sans-serif;background:none;color:var(--ink);border:1.5px solid var(--line);border-radius:99px;padding:.35rem .9rem;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+article{border-top:1px solid var(--line);padding:1.75rem 0}
+.meta{font:500 .9rem "Bricolage Grotesque",system-ui,sans-serif;color:var(--muted)}
+.meta b{color:var(--fox);font-weight:800}
+.clip{margin:.6rem 0 .5rem;padding:.9rem 1.1rem;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--ink)}
+.clip h3{font:500 1.45rem/1.25 "Newsreader",Georgia,serif;font-style:italic;margin:0}
+.take{font:800 1.5rem/1.2 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.02em;margin:.9rem 0 .4rem}
+article p{margin:.4rem 0}
+details summary{cursor:pointer;font:500 .95rem "Bricolage Grotesque",system-ui,sans-serif;color:var(--fox);margin-top:.6rem;width:max-content}
+.step{margin:1rem 0 0;padding-left:1rem;border-left:3px solid var(--line)}
+.step h4{font:800 .98rem "Bricolage Grotesque",system-ui,sans-serif;margin:0 0 .15rem;color:var(--moss)}
+.step p{margin:0}
+.you{border-left-color:var(--fox);background:var(--tint);padding:.8rem 1rem}
+.you h4{color:var(--fox)}
+.about{margin-top:3rem;padding:1.5rem;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--moss)}
+.about p{margin:0}
+footer{margin-top:3rem;font:400 .9rem "Bricolage Grotesque",system-ui,sans-serif;color:var(--muted)}
+.disc{font-style:italic}
+
+figure.photo{margin:1.75rem 0;border-top:1px solid var(--line);padding-top:1.75rem}
+figure.photo img,.post-img{display:block;max-width:100%;height:auto;border:1px solid var(--line)}
+figcaption{font:500 .9rem "Bricolage Grotesque",system-ui,sans-serif;color:var(--muted);margin-top:.5rem}
+.post-img{margin:.8rem 0}
+.hostbtn{font:500 .95rem "Bricolage Grotesque",system-ui,sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:99px;padding:.4rem 1rem;cursor:pointer}
+.host{margin:2rem 0;padding:1.5rem;background:var(--panel);border:2px solid var(--fox)}
+.host h2{color:var(--fox)}
+.host h3{font:800 1.05rem "Bricolage Grotesque",system-ui,sans-serif;margin:1.5rem 0 .5rem}
+.host form{display:grid;gap:.6rem}
+.host label{font:500 .9rem "Bricolage Grotesque",system-ui,sans-serif;color:var(--muted);display:grid;gap:.25rem}
+.host input,.host select,.host textarea{font:400 1rem "Newsreader",Georgia,serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);padding:.5rem .6rem;width:100%}
+.host textarea{min-height:4.5rem;resize:vertical}
+.host button{font:500 .95rem "Bricolage Grotesque",system-ui,sans-serif;background:var(--fox);color:#fff;border:0;padding:.55rem 1.1rem;cursor:pointer;width:max-content}
+.host button.del{background:none;color:var(--fox);border:1.5px solid var(--fox);padding:.2rem .7rem;font-size:.85rem}
+.hostnote{font:400 .95rem "Bricolage Grotesque",system-ui,sans-serif;color:var(--muted)}
+.status{font:500 .95rem "Bricolage Grotesque",system-ui,sans-serif;color:var(--moss);min-height:1.4rem}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:.75rem;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:.5rem 0;font-size:1rem}
+.pubs{display:grid;gap:1.25rem;margin-top:1.25rem}
+.pub{display:flex;gap:1rem;align-items:flex-start}
+.pub img,.pub .ph{width:4.5rem;height:4.5rem;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--fox);background:var(--tint)}
+.pub b{font:800 1.1rem "Bricolage Grotesque",system-ui,sans-serif;display:block}
+.pub span{font:500 .9rem "Bricolage Grotesque",system-ui,sans-serif;color:var(--muted)}
+.pub p{margin:.25rem 0 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <img class="logo" src="/finance-fox-logo.png" alt="Finance Fox logo: a fox in glasses holding a magnifying glass" width="56" height="54">
+  <span class="brand">Finance Fox</span>
+  <nav><a href="#posts">Stories</a><a href="#about">About</a><button class="hostbtn" id="hostbtn" type="button">Host login</button></nav>
+</header>
+
+<main>
+  <h1>The money behind <span class="fx">the headline.</span></h1>
+  <p class="lede">Every headline has a financial plan behind it. I break down what’s happening, why it’s being done, and what it means for your wallet.</p>
+
+
+  <section id="host" class="host" hidden aria-labelledby="hh">
+    <h2 id="hh">Host panel</h2>
+    <p class="hostnote" id="hostmsg"></p>
+    <form id="fLogin" hidden><label>Host password<input name="pw" type="password" autocomplete="current-password" required></label><button type="submit">Log in</button></form>
+    <div id="hostforms" hidden>
+      <button type="button" id="logout">Log out</button>
+      <h3>Add a story</h3>
+      <form id="fPost">
+        <label>Headline<input name="headline" required maxlength="160"></label>
+        <label>Topic<select name="tag"><option>In the headlines</option><option>Behind the scenes</option><option>What’sUp</option></select></label>
+        <label>One-line take<input name="take" required maxlength="200"></label>
+        <label>Content<textarea name="content" style="min-height:14rem" required></textarea></label>
+        <label>Image for this story (optional)<input name="img" type="file" accept="image/*"></label>
+        <button type="submit">Publish story</button>
+      </form>
+      <h3>Add an image between stories</h3>
+      <form id="fImg">
+        <label>Image<input name="img" type="file" accept="image/*" required></label>
+        <label>Caption (optional)<input name="caption" maxlength="200"></label>
+        <button type="submit">Add image</button>
+      </form>
+      <h3>Add a publisher</h3>
+      <form id="fPub">
+        <label>Name<input name="name" required maxlength="80"></label>
+        <label>Role<input name="role" maxlength="80"></label>
+        <label>Short bio<textarea name="bio"></textarea></label>
+        <label>Photo<input name="img" type="file" accept="image/*"></label>
+        <button type="submit">Add publisher</button>
+      </form>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <h3>Manage published items</h3>
+      <ul class="list" id="manage"></ul>
+    </div>
+  </section>
+
+  <section id="posts" aria-labelledby="ph">
+    <h2 id="ph">Latest breakdowns</h2>
+    <div class="filters" role="group" aria-label="Filter stories by topic">
+      <button aria-pressed="true" data-t="all">All</button>
+      <button aria-pressed="false" data-t="In the headlines">In the headlines</button>
+      <button aria-pressed="false" data-t="Behind the scenes">Behind the scenes</button>
+      <button aria-pressed="false" data-t="What’sUp">What’sUp</button>
+    </div>
+
+    <div id="feed"></div>
+    <div id="samples">
+    <article data-t="In the headlines">
+      <div class="meta"><b>In the headlines</b> · Sample story · 4 min read</div>
+      <div class="clip"><h3>“Central bank holds interest rates steady”</h3></div>
+      <p class="take">Nothing changed, and that’s the news.</p>
+      <details><summary>Break it down</summary>
+        <div class="step"><h4>What’s happening</h4><p>The central bank left its main rate where it was. Inflation is cooling but not yet at target, so it chose to wait for more data.</p></div>
+        <div class="step"><h4>The plan behind it</h4><p>Cutting too early risks prices climbing again. Holding too long slows growth. Staying put buys time to see which risk is bigger.</p></div>
+        <div class="step you"><h4>What it means for your money</h4><p>Loan EMIs and fixed deposit rates stay roughly where they are for now. If you’re waiting for cheaper loans, plan around a later date, not this month.</p></div>
+      </details>
+    </article>
+
+    <article data-t="Behind the scenes">
+      <div class="meta"><b>Behind the scenes</b> · Sample story · 5 min read</div>
+      <div class="clip"><h3>“Company announces layoffs, shares jump”</h3></div>
+      <p class="take">Why bad news for staff can be good news for the stock.</p>
+      <details><summary>Break it down</summary>
+        <div class="step"><h4>What’s happening</h4><p>The company is cutting a slice of its workforce, and investors responded by buying the shares.</p></div>
+        <div class="step"><h4>The plan behind it</h4><p>Lower payroll means higher profit margins. Markets often reward that, even if it signals slower growth ahead. Restructuring costs usually hit now, savings show up later.</p></div>
+        <div class="step you"><h4>What it means for your money</h4><p>A price jump isn’t proof the business is healthier. Check whether revenue is growing or only costs are shrinking before you buy the excitement.</p></div>
+      </details>
+    </article>
+
+    <article data-t="What’sUp">
+      <div class="meta"><b>What’sUp</b> · Sample story · 4 min read</div>
+      <div class="clip"><h3>“Startup raises $200M at a $2B valuation”</h3></div>
+      <p class="take">A big number that doesn’t mean what it seems.</p>
+      <details><summary>Break it down</summary>
+        <div class="step"><h4>What’s happening</h4><p>Investors put in $200M and agreed the company is worth about $2B, which means they bought roughly a tenth of it.</p></div>
+        <div class="step"><h4>The plan behind it</h4><p>The money funds growth, hiring and runway. Investors accept a high price because they expect a much larger exit later, and they usually get special rights that protect their side.</p></div>
+        <div class="step you"><h4>What it means for your money</h4><p>A valuation is a negotiated price, not profit. It matters to you only if you hold shares, work there, or invest through funds that own it.</p></div>
+      </details>
+    </article>
+    </div>
+  </section>
+
+  <section id="about" class="about" aria-labelledby="ah">
+    <h2 id="ah">About the fox</h2>
+    <p>I read the headline, follow the money, and explain it in plain words: what’s happening, the plan behind it, and what it means for you.</p>
+    <div class="pubs" id="pubs"></div>
+  </section>
+</main>
+
+<footer>
+  <p class="disc">Personal analysis, not financial advice. Do your own research or talk to a licensed advisor.</p>
+  <p>© 2026 Finance Fox</p>
+</footer>
+</div>
+
+<script>
+(function(){
+  var feed=[],pubs=[],filter='all',isHost=false;
+  var $=function(id){return document.getElementById(id)};
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  function safeId(i){return typeof i==='string'&&/^[0-9a-f]{32}$/.test(i)}
+  function img(id,cls,alt){var i=document.createElement('img');i.src='/api/img/'+id;i.alt=alt||'';i.loading='lazy';if(cls)i.className=cls;return i}
+  function step(h,p,c){var d=el('div','step'+(c?' '+c:''));d.appendChild(el('h4',null,h));d.appendChild(el('p',null,p));return d}
+  function say(m){$('status').textContent=m}
+  function api(path,opt){opt=opt||{};opt.credentials='same-origin';
+    return fetch('/api/'+path,opt).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw {message:j.error||'Request failed'};return j})})}
+  function post(path,obj){return api(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(obj||{})})}
+
+  function applyFilter(){
+    document.querySelectorAll('#feed > *, #samples > *').forEach(function(n){
+      n.hidden=!(filter==='all'||n.getAttribute('data-t')===filter);
+    });
+  }
+  document.querySelectorAll('.filters button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('.filters button').forEach(function(x){x.setAttribute('aria-pressed','false')});
+      b.setAttribute('aria-pressed','true');
+      filter=b.getAttribute('data-t');applyFilter();
+    });
+  });
+
+  function renderFeed(){
+    var box=$('feed');box.textContent='';
+    $('samples').hidden=feed.some(function(f){return f.kind==='post'});
+    feed.forEach(function(f){
+      if(f.kind==='image'&&safeId(f.imageId)){
+        var fg=el('figure','photo');fg.setAttribute('data-t','__img');
+        fg.appendChild(img(f.imageId,null,f.caption||''));
+        if(f.caption)fg.appendChild(el('figcaption',null,f.caption));
+        box.appendChild(fg);
+      }else if(f.kind==='post'){
+        var a=el('article');a.setAttribute('data-t',f.tag||'');
+        var m=el('div','meta');m.appendChild(el('b',null,f.tag||''));
+        m.appendChild(document.createTextNode(' · '+new Date(f.createdAt||0).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})));
+        a.appendChild(m);
+        var c=el('div','clip');c.appendChild(el('h3',null,'\u201C'+(f.headline||'')+'\u201D'));a.appendChild(c);
+        if(safeId(f.imageId))a.appendChild(img(f.imageId,'post-img',f.headline||''));
+        a.appendChild(el('p','take',f.take||''));
+        var d=el('details');d.appendChild(el('summary',null,'Read more'));
+        var body=el('div','body');
+        String(f.content||'').split(/\n+/).forEach(function(t){if(t.trim())body.appendChild(el('p',null,t.trim()))});
+        d.appendChild(body);a.appendChild(d);box.appendChild(a);
+      }
+    });
+    applyFilter();renderManage();
+  }
+  function renderPubs(){
+    var box=$('pubs');box.textContent='';
+    pubs.forEach(function(p){
+      var d=el('div','pub');
+      if(safeId(p.photoId))d.appendChild(img(p.photoId,null,p.name||''));else d.appendChild(el('div','ph'));
+      var t=el('div');t.appendChild(el('b',null,p.name||''));
+      if(p.role)t.appendChild(el('span',null,p.role));
+      if(p.bio)t.appendChild(el('p',null,p.bio));
+      d.appendChild(t);box.appendChild(d);
+    });
+    renderManage();
+  }
+  function renderManage(){
+    var ul=$('manage');ul.textContent='';
+    function row(label,path){
+      var li=el('li');li.appendChild(el('span',null,label));
+      var b=el('button','del','Delete');b.type='button';
+      b.addEventListener('click',function(){
+        if(!confirm('Delete this item? This cannot be undone.'))return;
+        api(path,{method:'DELETE'}).then(function(){say('Deleted.');return load()}).catch(function(e){say(e.message)});
+      });
+      li.appendChild(b);ul.appendChild(li);
+    }
+    feed.forEach(function(f){row(f.kind==='post'?'Story: '+(f.headline||''):'Image: '+(f.caption||'(no caption)'),'feed/'+f.id)});
+    pubs.forEach(function(p){row('Publisher: '+(p.name||''),'publishers/'+p.id)});
+  }
+  function load(){
+    return Promise.all([api('feed'),api('publishers')]).then(function(r){feed=r[0];pubs=r[1];renderFeed();renderPubs()}).catch(function(){});
+  }
+  function upload(file){
+    if(!file||!file.size)return Promise.resolve(null);
+    if(file.size>4*1024*1024)return Promise.reject({message:'Image is over 4 MB. Choose a smaller one.'});
+    return fetch('/api/upload',{method:'POST',credentials:'same-origin',headers:{'content-type':file.type},body:file})
+      .then(function(r){return r.json().then(function(j){if(!r.ok)throw {message:j.error||'Upload failed'};return j.id})});
+  }
+  function wire(formId,build,ok){
+    $(formId).addEventListener('submit',function(e){
+      e.preventDefault();var f=e.target,btn=f.querySelector('button');
+      btn.disabled=true;say('Saving…');
+      var file=f.elements.img&&f.elements.img.files[0];
+      upload(file).then(function(id){return build(f,id)}).then(load).then(function(){f.reset();say(ok)})
+      .catch(function(err){say((err&&err.message)||'Could not save.')})
+      .then(function(){btn.disabled=false});
+    });
+  }
+  wire('fPost',function(f,id){var v=f.elements;
+    return post('feed',{kind:'post',headline:v.headline.value,tag:v.tag.value,take:v.take.value,content:v.content.value,imageId:id})},'Story published.');
+  wire('fImg',function(f,id){
+    if(!id)throw {message:'Choose an image.'};
+    return post('feed',{kind:'image',imageId:id,caption:f.elements.caption.value})},'Image added between stories.');
+  wire('fPub',function(f,id){var v=f.elements;
+    return post('publishers',{name:v.name.value,role:v.role.value,bio:v.bio.value,photoId:id})},'Publisher added.');
+
+  function showHost(){
+    $('hostforms').hidden=!isHost;$('fLogin').hidden=isHost;
+    $('hostmsg').textContent=isHost?'You are logged in as the host. Anything you add appears on the page straight away.':'Enter the host password to add stories, images and publishers.';
+  }
+  $('hostbtn').addEventListener('click',function(){
+    var h=$('host');h.hidden=!h.hidden;
+    if(h.hidden)return;showHost();h.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  $('fLogin').addEventListener('submit',function(e){
+    e.preventDefault();var pw=e.target.elements.pw;
+    post('login',{password:pw.value}).then(function(){isHost=true;pw.value='';showHost();return load()})
+    .catch(function(err){$('hostmsg').textContent=err.message||'Login failed.'});
+  });
+  $('logout').addEventListener('click',function(){post('logout').then(function(){isHost=false;showHost()})});
+
+  load();
+  api('me').then(function(r){isHost=!!r.host}).catch(function(){});
+})();
+</script>
+</body>
+</html>
