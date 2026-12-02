@@ -87,3 +87,39 @@ nav a.hostbtn:hover{color:var(--bg);opacity:.85}
 .about h2{margin-top:2rem}
 .about h2:first-child{margin-top:0}
 
+
+/* ===== Black + neon green theme, wide layout ===== */
+:root,:root:not([data-theme="light"]),:root[data-theme="dark"],:root[data-theme="light"]{
+  --bg:#050505; --ink:#F4F6F4; --muted:#9DA8A0; --fox:#39FF14; --moss:#8DFF7A;
+  --line:#25302A; --panel:#0D120E; --tint:#0A1A0A;
+  color-scheme:dark;
+}
+.wrap{max-width:76rem;padding:2rem clamp(1.25rem,4vw,3rem) 4rem}
+header{border-bottom:2px solid var(--fox)}
+.brand{text-shadow:0 0 18px rgba(57,255,20,.25)}
+h1{font-size:clamp(2.8rem,7.5vw,5.6rem);max-width:60rem}
+h1 .fx{color:var(--fox);text-shadow:0 0 28px rgba(57,255,20,.35)}
+.lede{max-width:44rem}
+.page-h .fx{color:var(--fox)}
+
+/* buttons: black text on neon green */
+.hostbtn,nav a.hostbtn,nav a.hostbtn:hover{background:var(--fox);color:#000;font-weight:800}
+.filters button[aria-pressed="true"]{background:var(--fox);color:#000;border-color:var(--fox)}
+.filters button:hover{border-color:var(--fox)}
+.host button{background:var(--fox);color:#000;font-weight:800}
+.host button.del{background:none;color:var(--fox)}
+
+/* stories as a grid of cards */
+#feed,#samples{display:grid;grid-template-columns:repeat(auto-fill,minmax(21rem,1fr));gap:1.5rem;align-items:start}
+#feed figure.photo{grid-column:1/-1;border-top:0;padding-top:0;margin:.5rem 0}
+#feed article,#samples article{border:1px solid var(--line);background:var(--panel);padding:1.25rem 1.35rem;border-radius:4px;transition:border-color .15s}
+#feed article:hover,#samples article:hover{border-color:var(--fox)}
+article .clip{background:var(--bg);border-left-color:var(--fox)}
+article .take{font-size:1.3rem}
+.step.you{border-left-color:var(--fox)}
+.about{border-left-color:var(--fox)}
+
+/* about + host pages */
+.pubs{grid-template-columns:repeat(auto-fill,minmax(19rem,1fr))}
+.host{max-width:48rem}
+@media (max-width:40rem){#feed,#samples{grid-template-columns:1fr}}
