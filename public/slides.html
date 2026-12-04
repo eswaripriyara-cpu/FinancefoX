@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LinkedIn slides · Finance Fox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+.slides{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:1.25rem;margin:1rem 0}
+.slide{border:1px solid var(--line);background:var(--panel);padding:.6rem}
+.slide canvas{display:block;width:100%;height:auto;border:1px solid var(--line)}
+.slide textarea{width:100%;margin-top:.5rem;min-height:5.5rem;font:400 .95rem/1.4 "Newsreader",Georgia,serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);padding:.4rem .5rem;resize:vertical}
+.slide a{font:500 .85rem "Bricolage Grotesque",system-ui,sans-serif;color:var(--fox)}
+.host button+button{margin-left:.5rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a href="/" style="display:flex;align-items:center;gap:.75rem;text-decoration:none">
+    <img class="logo" src="/finance-fox-logo.png" alt="Finance Fox logo: a fox in glasses holding a magnifying glass" width="56" height="54">
+    <span class="brand">Finance Fox</span>
+  </a>
+  <nav aria-label="Main"><a href="/">Stories</a><a href="/about.html">About</a><a class="hostbtn" href="/host.html">Host login</a></nav>
+</header>
+<main>
+  <h1 class="page-h">LinkedIn <span class="fx">slides</span></h1>
+  <p class="lede" style="font-size:1.15rem">Pick a story. Finance Fox picks the key points, makes carousel slides and writes a caption. Edit anything, then download the PDF and upload it to LinkedIn.</p>
+
+  <section class="host" aria-labelledby="sh">
+    <h2 id="sh">1. Choose your story</h2>
+    <form id="fGen" onsubmit="return false">
+      <label>Load a published story<select id="pick"><option value="">Loading stories…</option></select></label>
+      <label>Headline<input id="headline" maxlength="160" placeholder="Or type a headline here"></label>
+      <label>One-line take<input id="take" maxlength="200"></label>
+      <label>Topic<input id="tag" maxlength="40" value="In the headlines"></label>
+      <label>Story text<textarea id="content" style="min-height:10rem" placeholder="Pick a story above, or paste the text here"></textarea></label>
+      <label>Key point slides<select id="count"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+      <button type="submit" id="go">Make slides</button>
+    </form>
+    <p class="status" id="msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="out" hidden aria-labelledby="oh" style="margin-top:2rem">
+    <h2 id="oh">2. Check and edit your slides</h2>
+    <p class="hostnote">The summary is automatic, so read each slide and fix anything that doesn’t sound right. The slide updates as you type.</p>
+    <div class="slides" id="slides"></div>
+    <div class="host" style="margin-top:1.5rem">
+      <h2>3. Download</h2>
+      <p><button type="button" id="pdf">Download PDF for LinkedIn</button> <button type="button" class="del" id="pngs">Download all as images</button></p>
+      <h3>LinkedIn caption</h3>
+      <form onsubmit="return false"><textarea id="caption" style="min-height:14rem"></textarea><button type="button" id="copy">Copy caption</button></form>
+    </div>
+  </section>
+</main>
+<footer>
+  <p class="disc">Personal analysis, not financial advice. Do your own research or talk to a licensed advisor.</p>
+  <p>© 2026 Finance Fox</p>
+</footer>
+</div>
+<script>
+var W=1080,H=1350,SANS='"Bricolage Grotesque",system-ui,sans-serif',SERIF='"Newsreader",Georgia,serif';
+var $=function(id){return document.getElementById(id)};
+var slides=[],canvases=[],logo=new Image(),stories=[];
+logo.src='/finance-fox-logo.png';
+
+function clean(s){return s.replace(/\*\*/g,'').replace(/^#{1,3}\s+/gm,'').replace(/^[-\u2022]\s+/gm,'')}
+function cut(s,n){s=s.trim();if(s.length<=n)return s;var c=s.slice(0,n),i=Math.max(c.lastIndexOf(', '),c.lastIndexOf(' '));return c.slice(0,i>n*.5?i:n).replace(/[,;:\s]+$/,'')+'\u2026'}
+function summarize(content,n){
+  var cands=[];
+  String(content||'').split(/\n+/).forEach(function(raw){
+    var line=raw.trim();if(!line)return;
+    var bullet=/^[-\u2022]\s+/.test(line),head=/^#{1,3}\s+/.test(line)||/^\*\*[^*]+\*\*$/.test(line);
+    var t=clean(line);if(head||t.length<30)return;
+    if(bullet){cands.push({t:t,score:2,i:cands.length});return}
+    t.split(/(?<=[.!?])\s+/).forEach(function(s,si){
+      if(s.length<30)return;
+      var sc=(si===0?1:0)+(/[0-9\u20B9$%]/.test(s)?2:0)+(/\b(will|means|because|impact|could|should)\b/i.test(s)?1:0)-(s.length>220?1:0);
+      cands.push({t:s,score:sc,i:cands.length});
+    });
+  });
+  cands.sort(function(a,b){return b.score-a.score||a.i-b.i});
+  return cands.slice(0,n).sort(function(a,b){return a.i-b.i}).map(function(c){return cut(c.t,150)});
+}
+
+function wrap(ctx,text,maxW){var words=text.split(/\s+/),lines=[],cur='';
+  words.forEach(function(w){var t=cur?cur+' '+w:w;if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t});
+  if(cur)lines.push(cur);return lines}
+function fit(ctx,text,x,y,maxW,maxH,weight,family,max,min,lh,color){
+  var size=max,lines;
+  for(;size>=min;size-=2){ctx.font=weight+' '+size+'px '+family;lines=wrap(ctx,text,maxW);if(lines.length*size*lh<=maxH)break}
+  ctx.fillStyle=color;ctx.textBaseline='top';
+  lines.forEach(function(l,i){ctx.fillText(l,x,y+i*size*lh)});
+  return y+lines.length*size*lh;
+}
+function draw(cv,s,i,total){
+  var c=cv.getContext('2d');cv.width=W;cv.height=H;
+  c.fillStyle='#050505';c.fillRect(0,0,W,H);
+  var g=c.createRadialGradient(W,0,0,W,0,760);g.addColorStop(0,'rgba(57,255,20,.24)');g.addColorStop(1,'rgba(57,255,20,0)');
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  var lh=90,lw=logo.naturalWidth?logo.naturalWidth*lh/logo.naturalHeight:90;
+  if(logo.naturalWidth)c.drawImage(logo,70,56,lw,lh);
+  c.fillStyle='#F4F6F4';c.font='800 44px '+SANS;c.textBaseline='middle';c.fillText('Finance Fox',70+lw+20,56+lh/2);
+  c.fillStyle='#39FF14';c.fillRect(70,170,W-140,5);
+  c.fillStyle='#9DA8A0';c.font='500 28px '+SANS;c.textBaseline='alphabetic';
+  c.fillText(location.host,70,1290);c.textAlign='right';c.fillText((i+1)+' / '+total,W-70,1290);c.textAlign='left';
+  if(s.k==='cover'){
+    c.fillStyle='#39FF14';c.font='800 34px '+SANS;c.textBaseline='top';c.fillText(String(s.label||'').toUpperCase(),70,260);
+    fit(c,'\u201C'+s.text+'\u201D',70,330,W-140,640,'800',SANS,100,48,1.1,'#F4F6F4');
+    c.fillStyle='#39FF14';c.font='800 44px '+SANS;c.fillText('Swipe \u2192',70,1140);
+  }else if(s.k==='point'){
+    c.fillStyle='#39FF14';c.font='800 190px '+SANS;c.textBaseline='top';c.fillText(('0'+s.n).slice(-2),70,230);
+    c.fillRect(70,470,140,8);
+    fit(c,s.text,70,520,W-140,660,'500',SERIF,68,40,1.35,'#F4F6F4');
+  }else if(s.k==='take'){
+    c.fillStyle='#0D120E';c.fillRect(70,300,W-140,640);
+    c.strokeStyle='#39FF14';c.lineWidth=5;c.strokeRect(70,300,W-140,640);
+    c.fillStyle='#39FF14';c.font='800 40px '+SANS;c.textBaseline='top';c.fillText('What it means for you',120,350);
+    fit(c,s.text,120,440,W-240,460,'800',SANS,66,38,1.2,'#F4F6F4');
+  }else{
+    fit(c,'Read the full breakdown',70,330,W-140,260,'800',SANS,96,60,1.1,'#F4F6F4');
+    c.fillStyle='#39FF14';c.font='800 54px '+SANS;c.textBaseline='top';c.fillText(location.host,70,640);
+    fit(c,'Follow Finance Fox for more headline breakdowns.',70,740,W-140,200,'500',SERIF,44,32,1.35,'#9DA8A0');
+    c.fillStyle='#9DA8A0';c.font='500 28px '+SANS;c.fillText('Personal analysis, not financial advice.',70,1200);
+  }
+}
+function redraw(i){draw(canvases[i],slides[i],i,slides.length)}
+function caption(){
+  var pts=slides.filter(function(s){return s.k==='point'}).map(function(s){return '\u2192 '+s.text});
+  var cover=slides[0],take=slides.filter(function(s){return s.k==='take'})[0];
+  return '\u201C'+cover.text+'\u201D\n\n'+(take?take.text+'\n\n':'')+'The key points:\n'+pts.join('\n')+'\n\nFull breakdown on Finance Fox: https://'+location.host+'\n\nPersonal analysis, not financial advice.\n\n#PersonalFinance #Finance #Investing #Economy #FinanceFox';
+}
+function build(){
+  var h=$('headline').value.trim(),content=$('content').value.trim();
+  if(!h||!content){$('msg').textContent='Add a headline and the story text first.';return}
+  var n=parseInt($('count').value,10),pts=summarize(content,n);
+  if(!pts.length){$('msg').textContent='I couldn\u2019t find enough text to summarise. Try a longer story.';return}
+  slides=[{k:'cover',text:h,label:$('tag').value}];
+  pts.forEach(function(t,i){slides.push({k:'point',text:t,n:i+1})});
+  if($('take').value.trim())slides.push({k:'take',text:$('take').value.trim()});
+  slides.push({k:'cta'});
+  var box=$('slides');box.textContent='';canvases=[];
+  slides.forEach(function(s,i){
+    var d=document.createElement('div');d.className='slide';
+    var cv=document.createElement('canvas');canvases.push(cv);d.appendChild(cv);
+    if(s.k!=='cta'){
+      var ta=document.createElement('textarea');ta.value=s.text;ta.setAttribute('aria-label','Slide '+(i+1)+' text');
+      ta.addEventListener('input',function(){s.text=ta.value;redraw(i);$('caption').value=caption()});
+      d.appendChild(ta);
+    }
+    var a=document.createElement('a');a.href='#';a.textContent='Download this slide (PNG)';
+    a.addEventListener('click',function(e){e.preventDefault();cv.toBlob(function(b){save(b,'finance-fox-slide-'+(i+1)+'.png')})});
+    d.appendChild(a);box.appendChild(d);
+  });
+  Promise.all([document.fonts.load('800 40px "Bricolage Grotesque"'),document.fonts.load('500 40px "Newsreader"')]).catch(function(){}).then(function(){
+    slides.forEach(function(s,i){redraw(i)});$('caption').value=caption();
+  });
+  $('out').hidden=false;$('msg').textContent='Slides ready. Scroll down to check them.';
+  $('out').scrollIntoView({behavior:'smooth'});
+}
+function save(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
+
+/* minimal PDF writer: one JPEG per page */
+function makePDF(jpegs,w,h){
+  var parts=[],off=[],pos=0,enc=new TextEncoder();
+  function push(x){var b=typeof x==='string'?enc.encode(x):x;parts.push(b);pos+=b.length}
+  function obj(n,body){off[n]=pos;push(n+' 0 obj\n'+body+'\nendobj\n')}
+  var n=jpegs.length,kids=[];
+  push('%PDF-1.4\n');
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  for(var i=0;i<n;i++)kids.push((3+3*i)+' 0 R');
+  obj(2,'<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+n+' >>');
+  for(i=0;i<n;i++){
+    obj(3+3*i,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+w+' '+h+'] /Resources << /XObject << /Im0 '+(5+3*i)+' 0 R >> >> /Contents '+(4+3*i)+' 0 R >>');
+    var c='q '+w+' 0 0 '+h+' 0 0 cm /Im0 Do Q';
+    obj(4+3*i,'<< /Length '+c.length+' >>\nstream\n'+c+'\nendstream');
+    off[5+3*i]=pos;
+    push((5+3*i)+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpegs[i].length+' >>\nstream\n');
+    push(jpegs[i]);push('\nendstream\nendobj\n');
+  }
+  var total=3+3*n,xr=pos;
+  push('xref\n0 '+total+'\n0000000000 65535 f \n');
+  for(var k=1;k<total;k++)push(String(off[k]).padStart(10,'0')+' 00000 n \n');
+  push('trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');
+  return new Blob(parts,{type:'application/pdf'});
+}
+function jpegBytes(cv){var b=atob(cv.toDataURL('image/jpeg',.92).split(',')[1]),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+
+$('go').addEventListener('click',build);
+$('pdf').addEventListener('click',function(){save(makePDF(canvases.map(jpegBytes),W,H),'finance-fox-linkedin-slides.pdf')});
+$('pngs').addEventListener('click',function(){canvases.forEach(function(cv,i){setTimeout(function(){cv.toBlob(function(b){save(b,'finance-fox-slide-'+(i+1)+'.png')})},i*400)})});
+$('copy').addEventListener('click',function(){var t=$('caption');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(function(){$('msg').textContent='Caption copied.'},function(){document.execCommand('copy');$('msg').textContent='Caption copied.'})});
+$('pick').addEventListener('change',function(){
+  var s=stories.filter(function(x){return x.id===$('pick').value})[0];if(!s)return;
+  $('headline').value=s.headline||'';$('take').value=s.take||'';$('tag').value=s.tag||'';$('content').value=s.content||'';
+});
+fetch('/api/feed',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(f){
+  stories=f.filter(function(x){return x.kind==='post'});
+  var sel=$('pick');sel.textContent='';
+  var o=document.createElement('option');o.value='';o.textContent=stories.length?'Choose a story\u2026':'No published stories yet. Type or paste below.';sel.appendChild(o);
+  stories.forEach(function(s){var op=document.createElement('option');op.value=s.id;op.textContent=s.headline;sel.appendChild(op)});
+}).catch(function(){$('pick').innerHTML='<option value="">Could not load stories. Type or paste below.</option>'});
+</script>
+</body>
+</html>
