@@ -123,3 +123,24 @@ article .take{font-size:1.3rem}
 .pubs{grid-template-columns:repeat(auto-fill,minmax(19rem,1fr))}
 .host{max-width:48rem}
 @media (max-width:40rem){#feed,#samples{grid-template-columns:1fr}}
+
+/* ===== wide story cards: image beside text, article in landscape ===== */
+#feed,#samples{grid-template-columns:1fr;gap:1.75rem}
+#feed article:has(.post-img){display:grid;grid-template-columns:minmax(14rem,24rem) minmax(0,1fr);column-gap:2rem;align-items:start}
+#feed article:has(.post-img) .post-img{grid-column:1;grid-row:1 / 4;width:100%;height:100%;max-height:19rem;object-fit:cover;margin:0}
+#feed article:has(.post-img) .meta{grid-column:2;grid-row:1}
+#feed article:has(.post-img) .clip{grid-column:2;grid-row:2}
+#feed article:has(.post-img) .take{grid-column:2;grid-row:3}
+#feed article:has(.post-img) details{grid-column:1 / -1;grid-row:4}
+article .clip h3{font-size:clamp(1.4rem,2.6vw,2rem)}
+article .take{font-size:1.45rem}
+.body{max-width:54rem;font-size:1.15rem;line-height:1.8}
+.body p{margin:.8rem 0}
+.body h4.sub{font:800 1.1rem "Bricolage Grotesque",system-ui,sans-serif;color:var(--fox);margin:1.4rem 0 .2rem}
+.body ul{margin:.6rem 0 .6rem 1.2rem;padding:0}
+.body li{margin:.3rem 0}
+.body strong{color:#fff}
+@media (max-width:44rem){
+  #feed article:has(.post-img){display:block}
+  #feed article:has(.post-img) .post-img{height:auto;max-height:none;margin:.8rem 0}
+}
