@@ -1,7 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /api/
-Disallow: /host.html
-Disallow: /slides.html
 
 Sitemap: https://financefox.netlify.app/sitemap.xml

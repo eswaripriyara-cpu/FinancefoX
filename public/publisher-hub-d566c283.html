@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Host area for Finance Fox.">
+<title>Publisher hub · Finance Fox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a href="/" style="display:flex;align-items:center;gap:.75rem;text-decoration:none">
+    <img class="logo" src="/finance-fox-logo.png" alt="Finance Fox logo: a fox in glasses holding a magnifying glass" width="56" height="54">
+    <span class="brand">Finance Fox</span>
+  </a>
+  <nav aria-label="Main"><a href="/">Stories</a><a href="/about.html">About</a></nav>
+</header>
+<main>
+  <section id="host" class="host" aria-labelledby="hh">
+    <h2 id="hh">Host panel</h2>
+    <p class="hostnote"><a href="/slides-d566c283.html" style="color:var(--fox)">Make LinkedIn slides from a story →</a></p>
+    <p class="hostnote" id="hostmsg"></p>
+    <form id="fLogin" hidden><label>Host password<input name="pw" type="password" autocomplete="current-password" required></label><button type="submit">Log in</button></form>
+    <div id="hostforms" hidden>
+      <button type="button" id="logout">Log out</button>
+      <h3>Add a story</h3>
+      <form id="fPost">
+        <label>Headline<input name="headline" required maxlength="160"></label>
+        <label>Topic<select name="tag"><option>In the headlines</option><option>Behind the scenes</option><option>What’sUp</option></select></label>
+        <label>One-line take<input name="take" required maxlength="200"></label>
+        <label>Content<textarea name="content" style="min-height:14rem" required></textarea></label>
+        <label>Image for this story (optional)<input name="img" type="file" accept="image/*"></label>
+        <button type="submit">Publish story</button>
+      </form>
+      <h3>Add an image between stories</h3>
+      <form id="fImg">
+        <label>Image<input name="img" type="file" accept="image/*" required></label>
+        <label>Caption (optional)<input name="caption" maxlength="200"></label>
+        <button type="submit">Add image</button>
+      </form>
+      <h3>Add a publisher</h3>
+      <form id="fPub">
+        <label>Name<input name="name" required maxlength="80"></label>
+        <label>Role<input name="role" maxlength="80"></label>
+        <label>Short bio<textarea name="bio"></textarea></label>
+        <label>Photo<input name="img" type="file" accept="image/*"></label>
+        <button type="submit">Add publisher</button>
+      </form>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <h3>Manage published items</h3>
+      <ul class="list" id="manage"></ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <p class="disc">Personal analysis, not financial advice. Do your own research or talk to a licensed advisor.</p>
+  <p>© 2026 Finance Fox</p>
+</footer>
+</div>
+<script>
+var $=function(id){return document.getElementById(id)};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function safeId(i){return typeof i==='string'&&/^[0-9a-f]{32}$/.test(i)}
+function img(id,cls,alt){var i=document.createElement('img');i.src='/api/img/'+id;i.alt=alt||'';i.loading='lazy';if(cls)i.className=cls;return i}
+function api(path,opt){opt=opt||{};opt.credentials='same-origin';
+  return fetch('/api/'+path,opt).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw {message:j.error||'Request failed'};return j})})}
+function post(path,obj){return api(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(obj||{})})}
+var feed=[],pubs=[],isHost=false;
+function say(m){$('status').textContent=m}
+function load(){return Promise.all([api('feed'),api('publishers')]).then(function(r){feed=r[0];pubs=r[1];renderManage()}).catch(function(){})}
+function renderManage(){
+  var ul=$('manage');ul.textContent='';
+  function row(label,path){
+    var li=el('li');li.appendChild(el('span',null,label));
+    var b=el('button','del','Delete');b.type='button';
+    b.addEventListener('click',function(){
+      if(!confirm('Delete this item? This cannot be undone.'))return;
+      api(path,{method:'DELETE'}).then(function(){say('Deleted.');return load()}).catch(function(e){say(e.message)});
+    });
+    li.appendChild(b);ul.appendChild(li);
+  }
+  feed.forEach(function(f){row(f.kind==='post'?'Story: '+(f.headline||''):'Image: '+(f.caption||'(no caption)'),'feed/'+f.id)});
+  pubs.forEach(function(p){row('Publisher: '+(p.name||''),'publishers/'+p.id)});
+}
+function upload(file){
+  if(!file||!file.size)return Promise.resolve(null);
+  if(file.size>4*1024*1024)return Promise.reject({message:'Image is over 4 MB. Choose a smaller one.'});
+  return fetch('/api/upload',{method:'POST',credentials:'same-origin',headers:{'content-type':file.type},body:file})
+    .then(function(r){return r.json().then(function(j){if(!r.ok)throw {message:j.error||'Upload failed'};return j.id})});
+}
+function wire(formId,build,ok){
+  $(formId).addEventListener('submit',function(e){
+    e.preventDefault();var f=e.target,btn=f.querySelector('button');
+    btn.disabled=true;say('Saving…');
+    var file=f.elements.img&&f.elements.img.files[0];
+    upload(file).then(function(id){return build(f,id)}).then(load).then(function(){f.reset();say(ok)})
+    .catch(function(err){say((err&&err.message)||'Could not save.')})
+    .then(function(){btn.disabled=false});
+  });
+}
+wire('fPost',function(f,id){var v=f.elements;
+  return post('feed',{kind:'post',headline:v.headline.value,tag:v.tag.value,take:v.take.value,content:v.content.value,imageId:id})},'Story published.');
+wire('fImg',function(f,id){
+  if(!id)throw {message:'Choose an image.'};
+  return post('feed',{kind:'image',imageId:id,caption:f.elements.caption.value})},'Image added between stories.');
+wire('fPub',function(f,id){var v=f.elements;
+  return post('publishers',{name:v.name.value,role:v.role.value,bio:v.bio.value,photoId:id})},'Publisher added.');
+function showHost(){
+  $('hostforms').hidden=!isHost;$('fLogin').hidden=isHost;
+  $('hostmsg').textContent=isHost?'You are logged in as the host. Anything you add appears on the site straight away.':'Enter the host password to add stories, images and publishers.';
+  if(isHost)load();
+}
+$('fLogin').addEventListener('submit',function(e){
+  e.preventDefault();var pw=e.target.elements.pw;
+  post('login',{password:pw.value}).then(function(){isHost=true;pw.value='';showHost()})
+  .catch(function(err){$('hostmsg').textContent=err.message||'Login failed.'});
+});
+$('logout').addEventListener('click',function(){post('logout').then(function(){isHost=false;showHost()})});
+showHost();
+api('me').then(function(r){isHost=!!r.host;showHost()}).catch(function(){});
+</script>
+</body>
+</html>
